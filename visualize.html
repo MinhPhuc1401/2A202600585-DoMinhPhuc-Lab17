@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Memory Systems: Comparative Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0c10;
+            --bg-card: rgba(18, 22, 30, 0.7);
+            --primary: #00f2fe;
+            --primary-glow: rgba(0, 242, 254, 0.15);
+            --secondary: #9b51e0;
+            --secondary-glow: rgba(155, 81, 224, 0.15);
+            --accent: #ff007f;
+            --text-main: #f3f4f6;
+            --text-muted: #8a99ad;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 242, 254, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(155, 81, 224, 0.05) 0%, transparent 40%);
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn Down 0.8s ease-out;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Tabs Container */
+        .tabs-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 50px;
+            margin: 0 0.5rem;
+            transition: var(--transition);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .tab-btn.active {
+            color: var(--bg-dark);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-color: transparent;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.3);
+        }
+
+        /* Metric Grid */
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @media (max-width: 768px) {
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Card styles */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: var(--transition);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            transition: var(--transition);
+        }
+
+        .card.baseline::before {
+            background: linear-gradient(90deg, #ff7b00, #ff007f);
+        }
+
+        .card.advanced::before {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .card.baseline .card-title {
+            color: #ff7b00;
+        }
+
+        .card.advanced .card-title {
+            color: var(--primary);
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card.baseline .badge {
+            background: rgba(255, 123, 0, 0.15);
+            color: #ff7b00;
+            border: 1px solid rgba(255, 123, 0, 0.3);
+        }
+
+        .card.advanced .badge {
+            background: rgba(0, 242, 254, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+        }
+
+        /* Metric Row */
+        .metric-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .metric-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .card.baseline .metric-bar-fill {
+            background: linear-gradient(90deg, #ff7b00, #ff007f);
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .card.advanced .metric-bar-fill {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        /* Extra Details Row */
+        .extra-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1.5rem;
+        }
+
+        .detail-box {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .detail-num {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .card.baseline .detail-num {
+            color: #ff007f;
+        }
+
+        .card.advanced .detail-num {
+            color: var(--secondary);
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Architecture Section */
+        .arch-section {
+            margin-bottom: 3rem;
+            animation: fadeIn 1.4s ease-out;
+        }
+
+        .section-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .arch-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .arch-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .arch-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .layer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .layer-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 1.2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .layer-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .layer-icon {
+            font-size: 1.5rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arch-card.baseline .layer-icon {
+            color: #ff7b00;
+            background: rgba(255, 123, 0, 0.1);
+        }
+
+        .arch-card.advanced .layer-icon {
+            color: var(--primary);
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        .layer-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .layer-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>AI Agent Memory Systems</h1>
+        <div class="subtitle">Interactive Comparative Performance Dashboard</div>
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchMode('stress')">Long-Context Stress Benchmark</button>
+        <button class="tab-btn" onclick="switchMode('standard')">Standard Benchmark</button>
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="metric-grid">
+        <!-- Baseline Agent -->
+        <div class="card baseline">
+            <div class="card-header">
+                <h2 class="card-title">Baseline Agent</h2>
+                <span class="badge">Session Memory Only</span>
+            </div>
+
+            <!-- Metric 1: Recall -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Cross-Session Recall</span>
+                    <span class="metric-value" id="b-recall">0%</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="b-recall-bar"></div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Quality -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Response Quality</span>
+                    <span class="metric-value" id="b-quality">33.3%</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="b-quality-bar"></div>
+                </div>
+            </div>
+
+            <!-- Metric 3: Token Usage -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Prompt Tokens Processed</span>
+                    <span class="metric-value" id="b-tokens">21,987</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="b-tokens-bar"></div>
+                </div>
+            </div>
+
+            <div class="extra-details">
+                <div class="detail-box">
+                    <div class="detail-num" id="b-compactions">0</div>
+                    <div class="detail-label">Compactions</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-num">0 B</div>
+                    <div class="detail-label">Memory File Size</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Agent -->
+        <div class="card advanced">
+            <div class="card-header">
+                <h2 class="card-title">Advanced Agent</h2>
+                <span class="badge">Multi-Layer Memory</span>
+            </div>
+
+            <!-- Metric 1: Recall -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Cross-Session Recall</span>
+                    <span class="metric-value" id="a-recall">100%</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="a-recall-bar"></div>
+                </div>
+            </div>
+
+            <!-- Metric 2: Quality -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Response Quality</span>
+                    <span class="metric-value" id="a-quality">100%</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="a-quality-bar"></div>
+                </div>
+            </div>
+
+            <!-- Metric 3: Token Usage -->
+            <div class="metric-row">
+                <div class="metric-info">
+                    <span class="metric-label">Prompt Tokens Processed</span>
+                    <span class="metric-value" id="a-tokens">9,550</span>
+                </div>
+                <div class="metric-bar-bg">
+                    <div class="metric-bar-fill" id="a-tokens-bar"></div>
+                </div>
+            </div>
+
+            <div class="extra-details">
+                <div class="detail-box">
+                    <div class="detail-num" id="a-compactions">4</div>
+                    <div class="detail-label">Compactions</div>
+                </div>
+                <div class="detail-box">
+                    <div class="detail-num" id="a-mem-size">183 B</div>
+                    <div class="detail-label">Memory File Size</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Architecture Section -->
+    <div class="arch-section">
+        <h2 class="section-header">Memory Layer Architectures</h2>
+        <div class="arch-grid">
+            <!-- Baseline Card -->
+            <div class="arch-card baseline">
+                <h3 style="font-family: 'Outfit'; margin-bottom: 1rem; color: #ff7b00;">Baseline Layer</h3>
+                <div class="layer-list">
+                    <div class="layer-item">
+                        <div class="layer-icon">💬</div>
+                        <div>
+                            <h4 class="layer-title">Short-Term Session Memory</h4>
+                            <p class="layer-desc">Lưu trữ toàn bộ tin nhắn trong thread hiện tại. Khi đổi thread ID (session mới), toàn bộ lịch sử biến mất.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Card -->
+            <div class="arch-card advanced">
+                <h3 style="font-family: 'Outfit'; margin-bottom: 1rem; color: var(--primary);">Advanced Layer System</h3>
+                <div class="layer-list">
+                    <div class="layer-item">
+                        <div class="layer-icon">💾</div>
+                        <div>
+                            <h4 class="layer-title">Persistent Memory Layer (User.md)</h4>
+                            <p class="layer-desc">Trích xuất các facts ổn định (name, location, preferences) và lưu xuống đĩa. Khả dụng qua tất cả các threads.</p>
+                        </div>
+                    </div>
+                    <div class="layer-item">
+                        <div class="layer-icon">⚡</div>
+                        <div>
+                            <h4 class="layer-title">Short-Term Session Memory</h4>
+                            <p class="layer-desc">Duy trì lịch sử hội thoại gần nhất để phản hồi mượt mà và tự nhiên đối với các câu hỏi follow-up.</p>
+                        </div>
+                    </div>
+                    <div class="layer-item">
+                        <div class="layer-icon">⚙️</div>
+                        <div>
+                            <h4 class="layer-title">Compact Memory Layer (Compactor)</h4>
+                            <p class="layer-desc">Khi số lượng token vượt ngưỡng (1000 tokens), nén các tin nhắn cũ thành tóm tắt chủ đề ngắn gọn và giữ lại số tin nhắn quy định.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const data = {
+        stress: {
+            baseline: {
+                recall: "0.0%",
+                recallVal: 0,
+                quality: "33.3%",
+                qualityVal: 33.3,
+                tokens: "21,987",
+                tokensVal: 100, // Normalized for visual reference
+                compactions: 0,
+                memSize: "0 B"
+            },
+            advanced: {
+                recall: "100.0%",
+                recallVal: 100,
+                quality: "100.0%",
+                qualityVal: 100,
+                tokens: "9,550",
+                tokensVal: 43.4, // 9550 / 21987 * 100
+                compactions: 4,
+                memSize: "183 B"
+            }
+        },
+        standard: {
+            baseline: {
+                recall: "0.0%",
+                recallVal: 0,
+                quality: "21.4%",
+                qualityVal: 21.4,
+                tokens: "1,260",
+                tokensVal: 72.3, // 1260 / 1741 * 100
+                compactions: 0,
+                memSize: "0 B"
+            },
+            advanced: {
+                recall: "82.1%",
+                recallVal: 82.1,
+                quality: "100.0%",
+                qualityVal: 100,
+                tokens: "1,741",
+                tokensVal: 100,
+                compactions: 0,
+                memSize: "224 B"
+            }
+        }
+    };
+
+    function switchMode(mode) {
+        // Toggle Active Tab Style
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.textContent.toLowerCase().includes(mode));
+        if (activeBtn) activeBtn.classList.add('active');
+
+        const dataset = data[mode];
+
+        // Update Baseline Cards
+        document.getElementById('b-recall').innerText = dataset.baseline.recall;
+        document.getElementById('b-recall-bar').style.width = dataset.baseline.recallVal + '%';
+
+        document.getElementById('b-quality').innerText = dataset.baseline.quality;
+        document.getElementById('b-quality-bar').style.width = dataset.baseline.qualityVal + '%';
+
+        document.getElementById('b-tokens').innerText = dataset.baseline.tokens;
+        document.getElementById('b-tokens-bar').style.width = dataset.baseline.tokensVal + '%';
+
+        document.getElementById('b-compactions').innerText = dataset.baseline.compactions;
+
+        // Update Advanced Cards
+        document.getElementById('a-recall').innerText = dataset.advanced.recall;
+        document.getElementById('a-recall-bar').style.width = dataset.advanced.recallVal + '%';
+
+        document.getElementById('a-quality').innerText = dataset.advanced.quality;
+        document.getElementById('a-quality-bar').style.width = dataset.advanced.qualityVal + '%';
+
+        document.getElementById('a-tokens').innerText = dataset.advanced.tokens;
+        document.getElementById('a-tokens-bar').style.width = dataset.advanced.tokensVal + '%';
+
+        document.getElementById('a-compactions').innerText = dataset.advanced.compactions;
+        document.getElementById('a-mem-size').innerText = dataset.advanced.memSize;
+    }
+
+    // Trigger Initial State
+    window.onload = () => {
+        switchMode('stress');
+    };
+</script>
+
+</body>
+</html>
